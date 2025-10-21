@@ -1,0 +1,17 @@
+{
+  "name": "pidima-chat",
+  "version": "1.0.0",
+  "description": "A real-time chat application.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^7.1.10"
+  }
+}

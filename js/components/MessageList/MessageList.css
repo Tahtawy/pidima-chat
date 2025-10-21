@@ -1,0 +1,126 @@
+/* Message List Wrapper */
+.message-list-wrapper {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Message List */
+.message-list-container {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.message-list {
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--spacing-xl);
+  padding-bottom: calc(var(--spacing-xl) + 4rem); /* Extra space for scroll button */
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  list-style: none;
+  margin: 0;
+}
+
+.message-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.message-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 2px;
+}
+
+/* Messages */
+.message {
+  display: flex;
+  flex-direction: column;
+  max-width: 75%;
+  animation: messageIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message--user {
+  align-self: flex-end;
+}
+
+.message--ai {
+  align-self: flex-start;
+}
+
+.message__content {
+  padding: 10px 14px;
+  border-radius: var(--radius-xl);
+  word-wrap: break-word;
+  line-height: 1.4;
+}
+
+.message--user .message__content {
+  background: var(--bg-user-message);
+  color: var(--text-user-message);
+  border-bottom-right-radius: 6px;
+}
+
+.message--ai .message__content {
+  background: var(--bg-ai-message);
+  color: var(--text-ai-message);
+  border-bottom-left-radius: 6px;
+}
+
+.message__meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  padding: 0 4px;
+}
+
+.message--user .message__meta {
+  justify-content: flex-end;
+}
+
+.message__status {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Status icons using Unicode checkmarks */
+.message__status::before {
+  content: '✓';
+  color: var(--text-secondary);
+}
+
+/* Sent - single gray check */
+.message__status[data-status="sent"]::before {
+  content: '✓';
+  color: var(--text-secondary);
+}
+
+/* Delivered - double gray checks */
+.message__status[data-status="delivered"]::before {
+  content: '✓✓';
+  color: var(--text-secondary);
+}
+
+/* Read - double blue checks */
+.message__status[data-status="read"]::before {
+  content: '✓✓';
+  color: #4fc3f7;
+}

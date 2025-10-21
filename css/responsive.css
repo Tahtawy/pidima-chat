@@ -1,0 +1,32 @@
+/* Mobile - Full screen popup */
+@media (max-width: 767px) {
+  .chat-container {
+    width: 100vw;
+    height: 100vh;
+    bottom: 0;
+    right: 0;
+    border-radius: 0;
+  }
+
+  .chat-bubble {
+    bottom: 16px;
+    right: 16px;
+  }
+}
+
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .chat-container {
+    width: 380px;
+    height: 90%;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .chat-container {
+    margin: var(--spacing-lg) auto;
+    border-radius: var(--radius-md);
+    height: calc(100vh - var(--spacing-xl) * 2);
+  }
+}
