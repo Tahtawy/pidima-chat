@@ -10,6 +10,17 @@ export class Component {
     this.update();
   }
 
+  /**
+   * Full component re-render - replaces entire DOM tree
+   *
+   * Performance: O(n) where n is the number of DOM nodes
+   * Use when: Component structure changes significantly
+   *
+   * For better performance on frequent updates:
+   * - Update state directly: this.state.prop = value
+   * - Manipulate DOM directly: this.element.setAttribute(...)
+   * - See MessageList and ChatWindow for examples
+   */
   update() {
     if (!this.element) return;
     const newElement = this.createElement();

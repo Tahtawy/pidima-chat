@@ -66,14 +66,28 @@ export class ChatWindow extends Component {
   }
 
   open() {
-    this.setState({ isOpen: true });
+    // Update state without triggering re-render (performance optimization)
+    this.state.isOpen = true;
+
+    // Update DOM directly - O(1) instead of O(n)
+    if (this.element) {
+      this.element.setAttribute('data-state', 'open');
+    }
+
     if (this.props.onOpen) {
       this.props.onOpen();
     }
   }
 
   close() {
-    this.setState({ isOpen: false });
+    // Update state without triggering re-render (performance optimization)
+    this.state.isOpen = false;
+
+    // Update DOM directly - O(1) instead of O(n)
+    if (this.element) {
+      this.element.setAttribute('data-state', 'closed');
+    }
+
     if (this.props.onClose) {
       this.props.onClose();
     }

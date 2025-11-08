@@ -10,6 +10,9 @@ export class MessageList extends Component {
       messages: []
     };
 
+    // Track rendered messages to avoid duplicates and enable granular updates
+    this.renderedMessageIds = new Set();
+
     // AbortController for automatic cleanup
     this.abortController = new AbortController();
 
@@ -25,28 +28,120 @@ export class MessageList extends Component {
   }
 
   setupEventListeners() {
-    // Listen for new messages
-    chatService.onNewMessage(() => {
-      this.loadMessages();
+    // Listen for new messages - append only (granular update)
+    chatService.onNewMessage((message) => {
+      if (message) {
+        this.appendMessage(message);
+      }
     });
 
-    // Listen for message status updates
-    chatService.onMessageStatusUpdate(() => {
-      this.loadMessages();
+    // Listen for message status updates - update only specific message (granular update)
+    chatService.onMessageStatusUpdate((data) => {
+      if (data && data.messageId && data.status) {
+        this.updateMessageStatus(data.messageId, data.status);
+      }
     });
   }
 
+  /**
+   * Append a single message without re-rendering entire list
+   * Performance: O(1) instead of O(n)
+   * @private
+   */
+  appendMessage(message) {
+    // Avoid duplicate renders
+    if (this.renderedMessageIds.has(message.id)) return;
+
+    const messageList = this.element?.querySelector('#messages');
+    if (!messageList) return;
+
+    // Create single message element
+    const li = document.createElement('li');
+    li.className = `message message--${message.sender}`;
+    li.setAttribute('data-role', message.sender);
+    li.setAttribute('data-status', message.status || 'sent');
+    li.setAttribute('data-id', message.id);
+    li.innerHTML = this.renderMessageHTML(message);
+
+    // Append only the new message
+    messageList.appendChild(li);
+    this.renderedMessageIds.add(message.id);
+
+    // Update state without triggering re-render
+    this.state.messages.push(message);
+
+    // Auto-scroll to bottom for new messages
+    this.scrollToBottom();
+
+    // Update scroll button state
+    setTimeout(() => {
+      this.updateScrollButton();
+    }, 0);
+  }
+
+  /**
+   * Update single message status without re-rendering entire list
+   * Performance: O(1) instead of O(n)
+   * @private
+   */
+  updateMessageStatus(messageId, status) {
+    const messageElement = this.element?.querySelector(`[data-id="${messageId}"]`);
+    if (!messageElement) return;
+
+    // Update data attribute
+    messageElement.setAttribute('data-status', status);
+
+    // Update status icon
+    const statusIcon = messageElement.querySelector('.message__status');
+    if (statusIcon) {
+      statusIcon.setAttribute('data-status', status);
+      statusIcon.setAttribute('aria-label', `Message ${status}`);
+    }
+
+    // Update state without triggering re-render
+    const message = this.state.messages.find(m => m.id === messageId);
+    if (message) {
+      message.status = status;
+    }
+  }
+
+  /**
+   * Load all messages - used only for initial mount
+   * @private
+   */
   loadMessages() {
     const messages = chatService.getMessages();
-    this.setState({ messages });
+    this.state.messages = messages;
 
-    // Auto-scroll to bottom when new messages arrive
+    // Mark all as rendered
+    messages.forEach(m => this.renderedMessageIds.add(m.id));
+
+    // Auto-scroll to bottom when messages load
     this.scrollToBottom();
 
     // Update scroll button state after render
     setTimeout(() => {
       this.updateScrollButton();
     }, 0);
+  }
+
+  /**
+   * Render HTML for a single message (used by appendMessage)
+   * @private
+   */
+  renderMessageHTML(message) {
+    const sender = message.sender || 'user';
+    const text = message.text || '';
+    const timestamp = message.timestamp ? new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    const status = message.status || 'sent';
+
+    return `
+      <article class="message__content">${this.escapeHtml(text)}</article>
+      <footer class="message__meta">
+        ${timestamp ? `<time class="message__timestamp" datetime="${message.timestamp}">${timestamp}</time>` : ''}
+        ${sender === 'user' ? `<span class="message__status" data-status="${status}" aria-label="Message ${status}"></span>` : ''}
+      </footer>
+    `;
   }
 
   render() {
@@ -193,7 +288,20 @@ export class MessageList extends Component {
   }
 
   clear() {
-    this.setState({ messages: [] });
+    // Clear DOM directly without triggering re-render
+    const messageList = this.element?.querySelector('#messages');
+    if (messageList) {
+      messageList.innerHTML = '';
+    }
+
+    // Clear state and tracking
+    this.state.messages = [];
+    this.renderedMessageIds.clear();
+
+    // Update scroll button
+    setTimeout(() => {
+      this.updateScrollButton();
+    }, 0);
   }
 
   onUnmount() {
